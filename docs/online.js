@@ -17,7 +17,11 @@ export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,s
  function show(){
   prepare()
   dialog.showModal()
-  if(!lakeAPI){note('Multiplayer is offline. You can still fish solo.');$('host').disabled=true}
+  if(!lakeAPI){
+   $('entry').hidden=true
+   $('lakeTitle').textContent='Multiplayer offline'
+   note('Room hosting and joining are unavailable. You can still fish solo.')
+  }
   if(auth)paint()
  }
  $('online').onclick=show
@@ -133,7 +137,7 @@ export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,s
  try{
   const saved=JSON.parse(sessionStorage.getItem(storageKey))
   const navigation=performance.getEntriesByType('navigation')[0]?.type
-  if(saved?.token?.length===36&&(!invite||invite[1].toUpperCase()===saved.room)&&
+  if(lakeAPI&&saved?.token?.length===36&&(!invite||invite[1].toUpperCase()===saved.room)&&
      (document.wasDiscarded||navigation==='reload'||navigation==='back_forward')){
    auth=saved;restoring=true;code.value=saved.room
    timer=setTimeout(()=>sync(saved),0)

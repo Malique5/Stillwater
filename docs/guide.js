@@ -1,8 +1,11 @@
 import {fish,tiers} from './fish.js'
 import {preview} from './preview.js'
-import {tier} from './collection.js'
+import {tier,collection} from './collection.js'
 const $=s=>document.querySelector(s),strip=$('#strip'),viewer=preview(document)
-const best=parent.document.getElementById('book').fishBest
+let book,storage
+try{book=parent.document.getElementById('book')}catch{}
+try{storage=localStorage}catch{}
+const best=book?.fishBest??collection(storage).data.best
 let index
 function select(i){
  index=(i+15)%15
@@ -51,7 +54,10 @@ window.onkeydown=e=>{
  e.preventDefault()
 }
 
-$('#full').onclick=()=>parent.document.getElementById('book').returnSettings()
+$('#full').onclick=()=>{
+ if(book?.returnSettings)book.returnSettings()
+ else location.assign('./')
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('#full').click()}})
 window.onresize=resize
 select(Math.max(0,best.findIndex(Boolean)));resize()
