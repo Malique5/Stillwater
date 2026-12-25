@@ -1,0 +1,11 @@
+name = "stillwater-lake"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+[vars]
+PAGES_ORIGIN = "https://USERNAME.github.io"
+[[d1_databases]]
+binding = "DB"
+database_name = "stillwater"
+database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "drizzle"

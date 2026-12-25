@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stillwater · Fish Studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 53% 59% at 33% 45%,#29433e 0%,#152824 47%,transparent 100%),linear-gradient(125deg,#121e1a,#080e0e 77%);color:#ede7d3;font-family:Georgia,serif;overflow:hidden;user-select:none}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.44' d='M0 0h180v180H0z'/%3E%3C/svg%3E");opacity:.18}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 15vmin #01080799;z-index:-1}
+#dust{position:absolute;width:100%;height:100%;pointer-events:none;z-index:-1}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:0 max(4vw,env(safe-area-inset-left),env(safe-area-inset-right)) max(4vh,env(safe-area-inset-bottom));max-width:2100px;margin:auto}
+header,.row,nav,button,.tools,#strip,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{height:clamp(64px,12vh,128px);border-bottom:1px solid #bebc9544}
+.brand{font-size:clamp(19px,2.1vw,38px);letter-spacing:.16em;text-shadow:0 2px 8px #000}
+svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand svg{width:2.1em;height:1.4em;margin-right:.55em;color:#d8bd80}
+.cap,button{font:normal 12px/1.3 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase}
+.sub{color:#b8c3b2;margin-left:2vw;border-left:1px solid #b5b99b66;padding-left:2vw}
+button{border:0;background:none;color:#c4c9bb;cursor:pointer;justify-content:center;gap:8px;min-height:40px;padding:6px 10px;touch-action:manipulation}
+button:hover,button:focus-visible{color:#ffe3a1;background:#ffdf9720}button:focus-visible,canvas:focus-visible{outline:1px solid #ffd683;outline-offset:-2px}
+#full{font-size:16px;padding:9px;border:1px solid #d5ca9e50}
+#count{color:#cccab5;margin-right:2vw;font-size:14px}#count b{color:#f2ce86;font-weight:400}
+section{display:grid;grid-template-columns:66% 34%;min-height:0}
+figure{margin:0;min-height:0;position:relative}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+.tools{position:absolute;bottom:4%;width:100%;justify-content:center;gap:1.7vw;color:#b4bfb1;font:14px Arial,sans-serif}
+.tools svg{margin-right:7px;color:#dcc797;width:18px}
+.tools button{font:inherit;letter-spacing:normal;text-transform:none;color:inherit;padding:5px;gap:0}
+.tools button:hover{color:white}.tools span{display:flex;align-items:center}
+article{align-self:center;padding:0 1vw 0 3vw;max-height:100%;overflow:auto;scrollbar-width:thin}
+#tier{color:var(--accent);gap:10px;letter-spacing:.19em;font-size:13px}
+#tier:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:currentColor;outline:1px solid;outline-offset:3px;margin-left:4px}
+h1{font-size:clamp(36px,4.4vw,88px);line-height:1.05;font-weight:400;margin: .28em 0 .12em;letter-spacing:-.035em}
+#alias{font:italic clamp(17px,1.45vw,28px) Georgia;color:#b9c0b0}
+.rule{height:1px;background:linear-gradient(to right,#ccbb8866,#ccbb881c);margin:clamp(14px,3vh,36px) 0;position:relative}
+.rule:before{content:'';position:absolute;left:1px;top:-2px;width:5px;height:5px;background:#bcaa78;transform:rotate(45deg)}
+p{font:clamp(16px,1.3vw,25px)/1.6 Georgia;color:#d4d6c6;margin:0;max-width:32em}
+.hab{color:#bca87d;gap:9px;font-size:11px;margin:0 0 .45em}
+#habitat{font:clamp(14px,1.08vw,20px)/1.5 Arial;color:#cfdbce}
+footer{margin-bottom:12px;color:#c5b58d;gap:18px;font-size:11px!important}
+footer:after{content:'';flex:1;height:1px;background:#ccb98340}
+nav{gap:1vw;min-width:0}
+#strip{position:relative;flex:1;min-width:0;gap:.52vw;overflow:auto;scrollbar-width:none;touch-action:pan-x}
+#strip button{flex:0 0 calc((100% - 7.28vw)/15);min-width:65px;aspect-ratio:1.18;position:relative;min-height:0;padding:0;border:1px solid #c9cea52b;background:linear-gradient(#c5dbce08,#b0c7b310)}
+#strip button:hover{background:#d0ddbe1c}
+#strip button[aria-current=true]{border-color:#edca84;background:radial-gradient(ellipse,#c5913944,#d6b36810);box-shadow:inset 0 -2px #edca84}
+#strip canvas{width:100%;height:100%}
+nav>button{font-size:20px;min-width:32px;padding:0}
+@media(max-height:560px) and (orientation:landscape){
+main{padding-bottom:2vh}header{height:13vh}.brand{font-size:18px}.sub,#count{font-size:10px}#full{padding:4px;font-size:14px;min-height:30px}
+section{grid-template-columns:62% 38%}article{padding-left:2vw}#tier,.hab,footer{font-size:9px!important}h1{font-size:min(7.8vh,4vw);margin-top:.25em}#alias{font-size:14px}p{font-size:clamp(12px,3.5vh,16px);line-height:1.35}.rule{margin:2.3vh 0}.hab{margin:0}#habitat{font-size:12px}
+.tools{bottom:0;font-size:11px;gap:1vw}.tools svg{width:15px;margin-right:4px}footer{display:none!important}#strip button{min-width:53px;max-height:16vh}
+}
+@media(orientation:portrait){
+main{padding-top:env(safe-area-inset-top);padding-bottom:max(2vh,env(safe-area-inset-bottom))}header{height:9vh}.brand{font-size:17px}.sub,footer{display:none!important}#count{font-size:11px}
+section{display:grid;grid-template-columns:1fr;grid-template-rows:46% 54%}article{padding:0 3vw}h1{font-size:4.5vh}.tools{bottom:0;font-size:12px;gap:1vw}.rule{margin:1.6vh 0}p{font-size:clamp(14px,1.95vh,19px);line-height:1.4}#tier,.hab{font-size:10px}#strip{gap:5px}#strip button{min-width:62px}
+}
+#best{color:#e2c891;margin-top:1em;font:13px monospace}.locked .hab,.locked #habitat,.locked #best,.locked .rule:last-of-type{display:none}
+#strip button.unknown{background:#47554c}#strip button.unknown[aria-current=true]{background:#756c4b}
+@media(max-height:560px){#best{margin-top:.5em;font-size:11px}}
+@media(pointer:fine){body,body *{cursor:url("./cursor.svg") 2 2,auto!important}}
+</style></head><body>
+<canvas id="dust"></canvas>
+<main>
+<header><div class="row"><div class="brand row"><svg viewBox="0 0 58 36"><path d="M2 18Q17 0 36 14L53 6Q47 18 53 30L36 22Q17 36 2 18ZM15 10Q21 19 15 26M19 9L29 4L33 12M23 17L31 17L23 21ZM20 27L30 31L32 25"/><circle cx="10" cy="17" r="1.3"/></svg>STILLWATER</div><span class="cap sub">Encyclopedia</span></div>
+<div class="row"><span class="cap" id="count"></span><button id="full" title="Back to settings" aria-label="Back to settings">✕</button></div></header>
+<section><figure>
+<canvas id="view" aria-label="Drag to rotate fish, scroll or pinch to zoom" tabindex="0"></canvas>
+<div class="tools">
+<span><svg viewBox="0 0 24 24"><path d="M10 17C-3 16 0 7 12 7S26 16 15 17m-5-3 3 3-3 3M12 3v7"/></svg>Drag to rotate</span>
+<button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></button>Zoom<button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></button>
+<button id="motion" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24"><path id="symbol" d="M9 5v14M15 5v14" style="stroke-width:3"/></svg></button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>Reset</button>
+</div></figure>
+<article aria-live="polite"><div class="row cap" id="tier"></div><h1></h1><div id="alias"></div><div class="rule"></div><p></p><div class="rule"></div><div class="row hab cap"><svg viewBox="0 0 24 24"><path d="M2 8q2-3 5 0t5 0t5 0t5 0M2 13q2-3 5 0t5 0t5 0t5 0M2 18q2-3 5 0t5 0t5 0t5 0"/></svg>Habitat</div><div id="habitat"></div><div id="best"></div></article></section>
+<div><footer class="cap">Malaysian freshwater fish</footer><nav aria-label="Fish collection"><button id="prev" aria-label="Previous fish"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div id="strip"></div><button id="next" aria-label="Next fish"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></nav></div>
+</main><script type=module src="./guide.js"></script></body></html>

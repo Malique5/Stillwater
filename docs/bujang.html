@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bujang Senang · Stillwater</title><style>
+*{box-sizing:border-box}body{height:100dvh;margin:0;background:radial-gradient(ellipse at 48% 40%,#39534a,#182c28 45%,#081413 86%);color:#f6ecd7;font:16px Georgia,serif;user-select:none;overflow:hidden;--gold:#e0bd7b;--line:#dfcd9d44}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+main{position:fixed;inset:0 4vw;pointer-events:none;display:flex;flex-direction:column}
+button{color:inherit;cursor:pointer;pointer-events:auto;font:inherit;border:0;background:none;min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:4px}
+button:hover{background:#ead4981a}button[aria-pressed=true]{color:#ffda95;background:#e9b96420;box-shadow:inset 0 0 0 1px #f0cd847c}
+header,section,footer,nav,div{display:flex;align-items:center}header,section,footer{justify-content:space-between}
+header{height:10vh;min-height:52px;border-bottom:1px solid var(--line)}strong{font:normal clamp(15px,1.6vw,27px) Georgia;letter-spacing:.19em}
+small,label,aside{font:11px monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+header small{border-left:1px solid var(--line);padding-left:22px;margin-left:20px}
+nav{background:#091817af;border:1px solid var(--line);border-radius:6px;padding:3px}
+nav button{padding:0 18px;font-size:15px}
+section{margin-top:auto;align-items:flex-end;padding-bottom:2.8vh}
+h1{font-weight:400;font-size:clamp(34px,4vw,72px);margin:7px 0 5px;letter-spacing:-.03em}
+em{color:#ddd7bd;font-size:clamp(16px,1.35vw,24px)}
+aside{display:flex;align-items:center;gap:12px;color:#d7d4bb;letter-spacing:.08em}
+aside button,footer>button{width:42px;border:1px solid var(--line);background:#0b1a18aa;color:var(--gold)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+footer{border-top:1px solid var(--line);padding:2.3vh 0 3vh;gap:1.4vw}
+footer div{flex:1;gap:.5vw}footer div button{flex:1;padding:0 4px;height:clamp(44px,6vh,72px);background:#b4c3ab09;border:1px solid #e6d7a51a}
+footer div svg{color:var(--gold);width:26px;height:26px}
+#play{background:var(--gold);color:#112320;border-radius:50%}
+#play:hover{background:#ffdfa2}
+@media(max-width:950px){aside span,header small{display:none}footer div button{font-size:14px;gap:4px}nav button{padding:0 10px}aside{gap:5px}}
+@media(max-height:540px){h1{font-size:25px;margin:3px 0}small,label{font-size:9px}em{font-size:13px}section{padding-bottom:1.5vh}footer{padding:1.5vh 0}footer div button{font-size:12px;flex-direction:column;gap:1px}footer div svg{height:18px}nav button{min-height:32px;font-size:13px}}
+@media(max-width:600px) and (orientation:portrait){main{inset:0 3vw}section{align-items:start;flex-direction:column;gap:18px}footer div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}footer div button{flex-direction:column;height:56px}nav button{font-size:13px;padding:0 7px}strong{font-size:13px}}
+#moves button:last-child{flex-grow:1.32}
+@media(max-width:1060px){#moves button{flex-direction:column;gap:2px;font-size:12px;padding:0 2px}#moves svg{height:18px}}
+@media(max-width:600px) and (orientation:portrait){#moves{grid-template-columns:repeat(4,1fr)}#moves button:last-child{grid-column:span 2}}
+</style></head><body>
+<canvas aria-label="Interactive 3D model of Bujang Senang. Drag to rotate and pinch or scroll to zoom."></canvas>
+<main>
+<header><div><strong>STILLWATER</strong><small>Creature study &nbsp; / &nbsp; 01</small></div><nav><button id="dry" aria-pressed="true">Studio</button><button id="wet" aria-pressed="false">River</button></nav></header>
+<section><article><label>Batang Lupar &nbsp; ◆ &nbsp; Sarawak</label><h1>Bujang Senang</h1><em>Crocodylus porosus</em> &nbsp; · &nbsp; 10 m</article>
+<aside><span>Drag to rotate</span><button id="minus" aria-label="Zoom out"></button><button id="plus" aria-label="Zoom in"></button><button id="reset" aria-label="Reset view"></button></aside></section>
+<footer><button id="play" aria-label="Pause"></button><div id="moves"></div></footer>
+</main><script type="module" src="study.js?v=arc"></script></body></html>

@@ -1,0 +1,16 @@
+#lakeTV{padding:12px;width:min(94vw,calc((100dvh - 126px)*1.7778 + 26px),1024px);max-height:98dvh;max-width:96vw;background:#0c1e1e;border:1px solid #ae9164;color:#ffedce;box-shadow:0 15px 60px #0009}
+#lakeTV::backdrop{background:#041113bc}
+#lakeTV[open]{display:grid;gap:9px;min-width:min(384px,94vw)}
+#lakeTV [hidden]{display:none}
+#lakeTV button{float:none;min-height:34px;padding:7px 12px;white-space:nowrap}
+#lakeTV form,.tvBar{display:flex;align-items:center;gap:9px}
+#tvLink{min-width:0;flex:1;background:#162c2b;border:1px solid #847960;color:ivory;font-size:16px;padding:7px;user-select:text}
+#tvForm button:first-of-type{background:#ebc98c;color:#142626}
+#tvStatus{flex:1;font:13px system-ui;color:#c9d9d1}
+.tvBar strong{font:20px Georgia;white-space:nowrap}
+#tvFrame{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#071111;overflow:hidden}
+#tvFrame iframe,#tvIdle{position:absolute;inset:0;width:100%;height:100%;border:none}
+#tvIdle{display:grid;place-items:center;color:#dec69e;letter-spacing:.24em;background:radial-gradient(ellipse,#224743,#081717)}
+#lakeTV:not([open]).projected{display:block;position:fixed;inset:0 auto auto 0;width:800px;height:450px;max-width:none;max-height:none;margin:0;padding:0;border:none;transform-origin:0 0;pointer-events:none;box-shadow:none;overflow:hidden;z-index:0}
+#lakeTV:not([open])>:not(#tvFrame){display:none}
+#lakeTV.projected{transform:var(--projection)}

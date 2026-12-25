@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict'
+import {collection,price} from '../docs/collection.js'
+let save=JSON.stringify({bag:[{id:0,kg:.25}],best:[.25]})
+const storage={getItem:()=>save,setItem:(_,s)=>save=s}
+const c=collection(storage)
+assert.equal(c.data.coins,0)
+assert.equal(c.sell([]),0)
+c.catchFish(8,2)
+c.catchFish(14,22)
+assert.equal(c.sell([0,0]),0)
+assert.equal(c.sell([2,3]),0)
+const earnings=price(c.data.bag[0])+price(c.data.bag[2])
+assert.equal(c.sell([0,2]),earnings)
+const d=collection(storage)
+assert.equal(d.data.coins,earnings)
+assert.equal(d.data.best[14],22)
+assert.deepEqual(d.data.bag,[{id:8,kg:2}])
+assert.equal(d.sell([0]),46)
+assert.equal(d.sell([0]),0)
+d.catchFish(1,.09)
+assert.equal(collection(storage).data.coins,earnings+46)
+console.log('Old save, sales, empty bag, duplicate selection, best and balance persistence passed')
