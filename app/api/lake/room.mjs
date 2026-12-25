@@ -19,6 +19,20 @@ export async function handle(request,db){
  // A suspended phone can stop all timers. Keep away seats longer than disconnected ones.
  const now=Date.now(),cut=now-120000,awayCut=now-1800000
  const alive="(seen>=? OR (seen>=? AND json_extract(state,'$[18]')=1))"
+ // Keep only six recent messages on the sender's existing seat. An atomic
+ // append prevents an in-flight movement packet from erasing a new message.
+ if(action==='chat'){
+  const text=typeof body.text==='string'?body.text.replace(/[\s\x00-\x1f]+/g,' ').trim():''
+  if(!text||text.length>160)return fail('Use 1–160 characters')
+  const id=crypto.randomUUID()
+  const added=await sql(`UPDATE anglers SET state=json_set(state,'$[20]',
+   json_insert(CASE WHEN json_array_length(state,'$[20]')>=6 THEN json_remove(json_extract(state,'$[20]'),'$[0]')
+   ELSE COALESCE(json_extract(state,'$[20]'),'[]') END,'$[#]',json_array(?,?,?)))
+   WHERE room=? AND token=? AND seen>=? AND json_extract(state,'$[4]') IN (7,8,9,10)
+   AND COALESCE(json_extract(state,'$[20][#-1][1]'),0)<=? RETURNING seat,name`,id,now,text,room,token,cut,now-600).all()
+  if(!added.results.length)return fail('Wait a moment and try again while seated',429)
+  return reply({...added.results[0],id,at:now,text})
+ }
  const list=sql('SELECT seat,name,state,seen FROM anglers WHERE room=? AND '+alive+' ORDER BY seat',room,cut,awayCut)
  const players=result=>result.results.map(p=>{
   const pose=JSON.parse(p.state)
@@ -59,12 +73,24 @@ export async function handle(request,db){
   if(!added.results.length)return create?fail('Try creating again',409):roster.results.length?fail('Room full · 4 of 4 players',409):fail('Room missing or expired',404)
   return reply({room,token:key,seat:added.results[0].seat,now,players:players(roster)})
  }
- const [updated,roster]=await db.batch([sql(`UPDATE anglers SET state=?,seen=? WHERE room=? AND token=? AND ${alive}
-  AND COALESCE(json_extract(state,'$[19]'),0)<=?`,pose,now,room,token,cut,awayCut,seq),list])
+ const watching=[7,8,9,10].includes(state[4])
+ const keep=watching?"CASE WHEN json_array_length(state)>20 THEN json_insert(?,'$[20]',json_extract(state,'$[20]')) ELSE ? END":"?"
+ const [updated,roster]=await db.batch([sql(`UPDATE anglers SET state=${keep},seen=? WHERE room=? AND token=? AND ${alive}
+  AND COALESCE(json_extract(state,'$[19]'),0)<=?`,pose,...(watching?[pose]:[]),now,room,token,cut,awayCut,seq),list])
  if(!updated.meta.changes){
   // A previous in-flight request can finish after the visibility-change packet.
   const own=await sql('SELECT seat FROM anglers WHERE room=? AND token=? AND '+alive,room,token,cut,awayCut).all()
   if(!own.results.length)return fail('Session expired · Join again',410)
  }
- return reply({now,players:players(roster)})
+ const chat=[]
+ if(watching&&Number.isSafeInteger(body.after)){
+  const after=Math.max(now-120000,body.after)
+  for(const {seat,name,state:stored} of roster.results){
+   for(const [id,at,text] of JSON.parse(stored)[20]||[]){
+    if(at>=after)chat.push({id,at,text,seat,name})
+   }
+  }
+  chat.sort((a,b)=>a.at-b.at)
+ }
+ return reply({now,players:players(roster),...(chat.length?{chat}:{})})
 }
