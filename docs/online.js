@@ -1,7 +1,7 @@
 import {watchChat} from './watch-chat.js'
 import {lakeAPI as defaultAPI} from './config.js'
 import {recorder} from './motion.js?v=3'
-export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,session,restoreSeat,describe,colours}){
+export function setupOnline({lakeAPI=defaultAPI,cabin=()=>0,tv,pack,beast,snapshot,prepare,session,restoreSeat,describe,colours}){
  const $=id=>document.getElementById(id),dialog=$('lobby')
  const history=recorder(snapshot)
  const chat=document.body?watchChat(text=>request({...auth,action:'chat',text})):null
@@ -94,10 +94,22 @@ export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,s
   }))
  }
  async function request(body,keepalive=false){
+  // The relay accepts 14 numeric fields. Use quarter steps in the integer
+  // catch counter for the style, decoding before any gameplay consumes it.
+  if(body.state&&cabin()){
+   body.state=body.state.slice()
+   body.state[13]+=cabin()/4
+  }
   const start=performance.now()
   const res=await fetch(lakeAPI,{method:'POST',keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pack:pack()}),signal:AbortSignal.timeout(7000)})
   const data=await res.json()
   if(!res.ok)throw Object.assign(new Error(data.error),{status:res.status})
+  for(const p of data.players||[]){
+   const total=Math.floor(p.state[13])
+   const style=(p.state[13]-total)*4
+   p.cabin=style===1||style===2?style:0
+   p.state[13]=total
+  }
   data.latency=Math.min(1500,(performance.now()-start)/2)
   return data
  }

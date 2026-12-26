@@ -1,3 +1,4 @@
+import * as cabins from './cabins.js'
 import {protectGameTouches} from './touch-guard.js'
 import {buildSeats,seats,nearbySeat,watch,faceTV} from './stumps.js?v=facing1'
 import {buildTV,television} from './tv.js?v=resume1'
@@ -11,7 +12,7 @@ import {atPier} from './channel-route.js'
 import {stall,nearMat,addPeddler} from './peddler.js?v=4'
 import {walkCycle} from './gait.js?v=seats'
 import {Motion} from './motion.js?v=3'
-import {setupOnline} from './online.js?v=lobbies1'
+import {setupOnline} from './online.js?v=homes1'
 import {swell,windAt} from './water.js'
 import {hook,struggle,distance as lineDistance,tug} from './fight.js'
 import {fish as species,model,lipHeight} from './fish.js'
@@ -138,7 +139,7 @@ function vertexY(x,z){
  const bank=(.75+bluff*3.65)*ramp(d/(3.9-2.6*bluff))
  const wild=bank+foothills+rough*ramp(d/2)+.35*ramp(d/.6)
  // Keep the starting meadow nearly level, with a short bank and a ramp to the pier.
- const outside=ramp(Math.max(-46-x,x-36,-40-z,z-27,Math.min(-z-18,16-Math.abs(x)))/15)
+ const outside=ramp(Math.max(-59-x,x-36,-40-z,z-27,Math.min(-z-18,16-Math.abs(x)))/15)
  if(outside===1)return wild
  const meadow=1.65+.055*sin(.23*x+.14*z)+.04*cos(.33*z-.08*x)+.05*rough
  const bankTop=meadow*ramp(d/1.5)
@@ -178,11 +179,11 @@ function buildLand(){
    const variation=sin(mx*12.77+mz*31.39)*.052+.04*cos(mx*.63+mz*.52)
    const light=Math.max(.44,.80+n.x*.39-n.z*.34+variation)
    let path=mz>2&&mz<13+variation*5&&Math.abs(mx-pathCenter(mz))<1.29+variation
-   path=path||shopPath(mx,mz)
+   path=path||shopPath(mx,mz)||cabins.path(mx,mz)
    let col=path?[157,119,83]:edge<.55?[103,85,71]:n.y<.71?[107,98,85]:edge<1.22?[146,120,83]:edge<8?[92,111,66]:[69,92,60]
    faces.push([a,b,d,col[0]*light,col[1]*light,col[2]*light])
   }
-  if(c.bank<10||(x>=-56&&x<48&&z>=-48&&z<40)){
+  if(c.bank<10||(x>=-64&&x<48&&z>=-48&&z<40)){
    for(let i=x;i<x+8;i++)for(let j=z;j<z+8;j++){
     const a=point(i,j),b=point(i+1,j),d=point(i,j+1),e=point(i+1,j+1)
     face(a,d,b);face(b,d,e)
@@ -206,7 +207,7 @@ function tuft(x,z,size){
   let a=k*2.4,l=size*(.54+R()*.66),dx=.19*cos(a),dz=.19*sin(a)
   let p=new V(x+dx*.4,y-.025,z+dz*.4)
   const color=[[80,92,40],[121,132,57],[150,148,74],[94,115,54],[172,152,84]][Math.floor(R()*5)]
-  if(!nearMat(x,z)&&apron(x,z)<.6&&!shopPath(x,z))grass.push([p,new V(x+dx*l*2,y+l,z+dz*l*2),new V(p.x+dz*.33,y-.025,p.z-dx*.33),...color])
+  if(!cabins.reserved(x,z)&&!nearMat(x,z)&&apron(x,z)<.6&&!shopPath(x,z))grass.push([p,new V(x+dx*l*2,y+l,z+dz*l*2),new V(p.x+dz*.33,y-.025,p.z-dx*.33),...color])
  }
 }
 for(let i=0;i<960;i++){
@@ -218,7 +219,7 @@ for(let i=0;i<135;i++){
  let x=R()*30-15,z=R()*14-1,r=.05+R()**3*.45
  if(shore(x,z)<.25||Math.abs(x)<1.95)continue
  let y=groundY(x,z)
- if(nearMat(x,z)||apron(x,z)>.12||shopPath(x,z)){R();continue}
+ if(cabins.reserved(x,z)||nearMat(x,z)||apron(x,z)>.12||shopPath(x,z)){R();continue}
  obj(rock,[0x57574a,0x626459,0x767267,0x454a44][i%4],x,y,z,r,r*.81,r*.87).rotation.y=R()*5
  if(r<=.27)pebbles.push([x,z,r])
  if(r>.27)obstacles.push([x,z,r*.87])
@@ -239,7 +240,7 @@ function logWood(x,z,u,v,r){
   beam(p,p.clone().add(new V(.21,r+.22,t<.5?.19:-.19)),.083,0x543422)
  }
 }
-logWood(-12.1,9.8,-8.8,11.7,.33)
+logWood(-20,14,-16,15,.33)
 logWood(5.9,5.2,8.2,3.65,.27)
 logWood(7.4,9.7,10.4,7.8,.36)
 logWood(-13,1.85,-10.2,3.35,.25)
@@ -263,7 +264,7 @@ function subdivide(points){
  return dense
 }
 const west=shoreRail(-1),east=shoreRail(1)
-const treeline=[[-46,-40],[-46,-32],[-41,-23],[-35,-15],[-32,-4],[-30,6],[-25,15],[-18,22],[-9,26],[2,27],[13,25],[22,21],[29,14],[32,6],[34,-5],[36,-16],[33,-25],[34,-33],[36,-40]]
+const treeline=[[-56,-40],[-56,-32],[-53,-23],[-48,-15],[-42,-4],[-38,6],[-30,15],[-18,22],[-9,26],[2,27],[13,25],[22,21],[29,14],[32,6],[34,-5],[36,-16],[33,-25],[34,-33],[36,-40]]
 const enclosure=subdivide([...west,...treeline,...east.slice().reverse()])
 function inClearing(x,z,margin){
  let inside=false
@@ -285,14 +286,14 @@ for(let i=0;i<2700;i++){
   tuft(x,z,.12+R()*.33)
  }else{
   const r=.10+R()*.33
-  if(nearMat(x,z)||apron(x,z)>.12||shopPath(x,z)){R();continue}
+  if(cabins.reserved(x,z)||nearMat(x,z)||apron(x,z)>.12||shopPath(x,z)){R();continue}
  obj(rock,[0x57574a,0x626459,0x767267][i%3],x,groundY(x,z),z,r,r*.82,r)
   if(r<=.3)pebbles.push([x,z,r])
   if(r>.3)obstacles.push([x,z,r*.82])
  }
 }
-logWood(-20,-5,-20.5,-8,.27)
-logWood(-32,-21,-34.7,-24,.32)
+
+
 logWood(24.2,-11,24.7,-14.6,.32)
 logWood(26,-31,27.5,-34,.28)
 const fenceStart=world.children.length
@@ -317,7 +318,7 @@ fence(subdivide([...east,treeline.at(-1)]))
 for(const part of world.children.slice(fenceStart))part.isFence=true
 // Keep the open meadow free of forest obstacles. Trees mark the rear perimeter.
 for(const [x,z,h] of terrain.trees){
- if(x>-48&&x<38&&z>=-40&&z<29&&inClearing(x,z,0))continue
+ if(x>-60&&x<38&&z>=-40&&z<29&&inClearing(x,z,0))continue
  pine(x,z,h)
 }
 for(const [x,z,r] of terrain.rocks)if(!inClearing(x,z,0))obj(rock,0x253033,x,groundY(x,z)-.24*r,z,r,r*.91,r)
@@ -334,6 +335,28 @@ for(let i=0;i<2700;i++){
 }
 buildSeats({obj,cyl,groundY,obstacles})
 const screenTV=buildTV({obj,box,obstacles,V})
+let preference=0,eyeView=false
+try{preference=Number(localStorage.getItem('stillwater.cabin'))||0}catch{}
+if(![0,1,2].includes(preference))preference=0
+function rebuild(plot,style){
+ if(plot.chunk&&plot.style===style)return
+ plot.style=style
+ plot.chunk=cabins.build(plot,style,obj,box,cyl)
+ const design=cabins.styles[style]
+ if(!plot.light){plot.light=new T.PointLight(0xffac42,2,2);scene.add(plot.light)}
+ plot.light.position.set(plot.x-design.d/2+.65,plot.base+design.height+1.03,plot.z-design.w/2+1.38)
+}
+for(const p of cabins.plots){
+ rebuild(p,p.id===1?preference:0)
+ // Corner markers enclose a clear six-metre garden, with open access.
+ for(const x of [p.x-3.5,p.x-9.5])for(const z of [p.z-3,p.z+3]){
+  obj(box,0x68452f,x,groundY(x,z)+.32,z,.13,.74,.13)
+  obj(box,0xc89059,x,groundY(x,z)+.71,z,.18,.07,.18)
+ }
+ for(let i=0;i<p.id;i++)obj(box,0xf1c47c,p.x+5,2.26,p.z+1.55+i*.14,.08,.24,.062)
+ obj(box,0x543524,p.x+4.92,2.26,p.z+1.76,.1,.46,.84)
+ obj(box,0x593524,p.x+4.92,1.86,p.z+1.76,.11,.72,.11)
+}
 const shopSign=buildShop({obj,box,cyl,beam,scene,world})
 const signCanvas=document.createElement('canvas')
 signCanvas.width=512;signCanvas.height=56
@@ -745,6 +768,7 @@ function fishWater(x,z){
  return (aboard||Math.abs(x-home.x)>1||Math.abs(z-home.z)>2)&&shore(x,z)<-.55&&!deck(x,z,.35)&&((x-X)/4.2)**2+((z-Z)/2.9)**2>=1
 }
 function castLane(p,angle){
+ if(cabins.floorAt(p.x,p.z)!=null)return null
  const dx=-sin(angle),dz=-cos(angle)
  let start=0,end=0
  for(let d=.25;d<=maxCast;d+=.25){
@@ -1081,7 +1105,7 @@ function footprintTest(items,margin){
 }
 const blocked=footprintTest(obstacles,.27),onStone=footprintTest(pebbles,.15)
 function clearPath(x,z){
- return allowed(x,z)&&!blocked(x,z)&&!shopBlocked(x,z)
+ return allowed(x,z)&&!blocked(x,z)&&!shopBlocked(x,z)&&!cabins.blocked(x,z)
 }
 function walkTo(p,x,z){
  if(!clearPath(x,z)){
@@ -1089,7 +1113,7 @@ function walkTo(p,x,z){
   else if(x!==p.x&&clearPath(x,p.z))z=p.z
   else return
  }
- p.set(x,deck(x,z)?.5:(shopFloor(x,z)??groundY(x,z))+.01,z)
+ p.set(x,deck(x,z)?.5:(cabins.floorAt(x,z)??shopFloor(x,z)??groundY(x,z))+.01,z)
 }
 // The skiff's local bow points down -Z. Each station defines half-beam and sheer.
 const boat=new T.Group, blades=[], skiffLight=new T.PointLight(0xffac42,3,3)
@@ -1205,7 +1229,33 @@ function sit(seat){
  $('action').querySelector('kbd').textContent='SPACE'
  $('label').textContent='Lake TV'
 }
+function atCabin(){
+ if(flying||aboard||seated||state!=='idle')return false
+ const p=cabins.plots[(mySeat||1)-1],v=man.position.x-p.x
+ return Math.abs(man.position.z-p.z)<3.7&&v>3.1&&v<7.6
+}
+function pickCabin(){
+ reset();pauseMouse()
+ const dialog=$('cabinPicker')
+ $('plotTitle').textContent='Your cabin · Plot '+(mySeat||1)
+ $('cabinOptions').replaceChildren(...cabins.styles.map((style,i)=>{
+  const option=document.createElement('button')
+  option.textContent='ABC'[i]+'   '+style.name+'   ·   '+style.w+' × '+style.d+' m'+(preference===i?'   ✓':'')
+  option.onclick=()=>{
+   preference=i
+   try{localStorage.setItem('stillwater.cabin',i)}catch{}
+   const plot=cabins.plots[(mySeat||1)-1]
+   rebuild(plot,i)
+   man.position.set(plot.x+5.5,groundY(plot.x+5.5,plot.z)+.01,plot.z)
+   follow.copy(man.position);yaw=heading=man.rotation.y=Math.PI/2
+   dialog.close()
+  }
+  return option
+ }))
+ dialog.showModal()
+}
 function board(){
+ if(atCabin()){pickCabin();return}
  if(seated){stand();return}
  if(atTV()){
   const seat=nearbySeat(man.position,peers)
@@ -1353,8 +1403,8 @@ function sail(dt,a,b){
  legs.forEach(l=>l.rotation.x=rowing?1.28:0)
  const btn=$('board')
  const trading=atStall(),shopping=atShop()
- btn.hidden=!atTV()&&!shopping&&!trading&&!canBoard()
- $('boatLabel').textContent=atTV()?(nearbySeat(man.position,peers)?'Sit down':'Lake TV'):shopping?'Pak Din · Bags':trading?'Fish peddler':aboard?'Dock skiff':'Board skiff'
+ btn.hidden=!atCabin()&&!atTV()&&!shopping&&!trading&&!canBoard()
+ $('boatLabel').textContent=atCabin()?'Choose cabin':atTV()?(nearbySeat(man.position,peers)?'Sit down':'Lake TV'):shopping?'Pak Din · Bags':trading?'Fish peddler':aboard?'Dock skiff':'Board skiff'
 }
 
 let flySpeed=12
@@ -1371,7 +1421,7 @@ function toggleFlight(){
   p.y+=1.5
   zoom=0
  }else{
-  if(clearPath(p.x,p.z))p.y=deck(p.x,p.z)?.5:groundY(p.x,p.z)+.01
+  if(clearPath(p.x,p.z))p.y=deck(p.x,p.z)?.5:(cabins.floorAt(p.x,p.z)??groundY(p.x,p.z))+.01
   else p.copy(lastGround)
  }
  flying=!flying
@@ -1448,7 +1498,7 @@ for(let b of $('walk').querySelectorAll('div button')){
  b.onpointerup=b.onpointercancel=()=>keys.delete(b.id)}
 const pointerCaptured=()=>document.pointerLockElement===root
 let mouseLook=false,resumeLook=false
-const menuOpen=()=>$('lakeTV').open||!beast.hp||$('book').open||$('panel').open||$('lobby').open||$('screenHelp').open
+const menuOpen=()=>$('cabinPicker').open||$('lakeTV').open||!beast.hp||$('book').open||$('panel').open||$('lobby').open||$('screenHelp').open
 function lookHint(){
  root.classList.toggle('mouseLook',mouseLook)
  const hint=mouseLook?'Esc · Free mouse':'Click · Look'
@@ -1467,7 +1517,7 @@ function pauseMouse(){
  resumeLook=true
  freeMouse()
 }
-for(const id of ['book','panel','lobby','screenHelp','death','lakeTV']){
+for(const id of ['cabinPicker','book','panel','lobby','screenHelp','death','lakeTV']){
  $(id).addEventListener('close',()=>{
   if(!resumeLook||menuOpen())return
   resumeLook=false
@@ -1542,6 +1592,7 @@ upright.addEventListener('change',()=>{
  }
 })
 onkeydown=e=>{
+ if($('cabinPicker').open)return
  if($('lakeTV').open)return
  if(!beast.hp){
   if(e.repeat||e.code==='Space'||e.code==='Escape')e.preventDefault()
@@ -1577,7 +1628,7 @@ onkeydown=e=>{
 onkeyup=e=>{keys.delete(e.code);if(!flying&&e.code=='Space')release()}
 function delta(a,b){return Math.atan2(sin(b-a),cos(b-a))}
 function surface(x,z){
- if(deck(x,z)||shopFloor(x,z)!==null)return 'wood'
+ if(deck(x,z)||cabins.floorAt(x,z)!==null||shopFloor(x,z)!==null)return 'wood'
  if(onStone(x,z))return 'stone'
  if(z>2&&z<13&&Math.abs(x-pathCenter(z))<1.29)return 'dirt'
  return 'grass'
@@ -1625,8 +1676,10 @@ function step(dt){
  onFoot=!!walking
  spot=Math.abs(p.x)<2.15?1:p.x<0?0:2
  $('loc').textContent=aboard?'◆  Lake skiff   /   '+places[spot]:'◆  '+places[spot]+'   /   Dusk'
+ const homePlot=cabins.plotAt(p.x,p.z)
+ if(homePlot&&!aboard)$('loc').textContent=(homePlot.id===(mySeat||1)?'Your cabin':'Plot '+homePlot.id)+' / '+cabins.styles[homePlot.style].name
  $('gesture').textContent=aboard?'ROW / STEER':'DRAG TO LOOK'
- $('action').hidden=pursued()||rowing||state==='landed'||state==='fight'
+ $('action').hidden=(!aboard&&cabins.floorAt(p.x,p.z)!=null)||pursued()||rowing||state==='landed'||state==='fight'
  const walkingHint=beast.mode!=='warning'&&state=='idle'&&!castLane(p,yaw)
  $('action').disabled=walkingHint||!!check
  $('action').querySelector('kbd').textContent=walkingHint?'WASD':'SPACE'
@@ -1751,10 +1804,39 @@ else if(casting<1){float.position.lerp(tip,1-casting);float.position.y+=4*castin
 line.geometry.setFromPoints([tip,float.position]);line.geometry.attributes.position.needsUpdate=true;line.frustumCulled=false
 ripples.forEach((o,i)=>{o.visible=active&&casting==1;let k=(t*(state=='bite'?1.4:.47)+i/3)%1;o.position.copy(float.position);o.position.y=surfaceY+.02;o.scale.setScalar(.12+k*1.25);o.material.opacity=.8*(1-k)})
 birds.forEach((b,i)=>{b.position.set(-16+i*1.25+Math.sin(t*.09)*5,4.8+Math.sin(i*4)*.72,-23-i);b.scale.y=1.2*Math.sin(t*4+i)})
+eyeView=false
 if(seated)watch(cam,seated)
 else camera(dt,active)
 if(!seated&&!flying&&!aboard){
  shopCamera(cam,p)
+ const plot=cabins.plotAt(p.x,p.z)
+ eyeView=false
+ if(plot){
+  const {w,d,porch}=cabins.styles[plot.style]
+  const u=plot.z-p.z,v=p.x-plot.x
+  if(Math.abs(u)<w/2+.04&&v>=-d/2&&v<d/2+porch+.12){
+   eyeView=true
+   cam.position.copy(p);cam.position.y+=1.58
+   cam.lookAt(p.x-sin(yaw),cam.position.y-Math.tan(pitch-.12),p.z-cos(yaw))
+  }
+ }
+ // Pull the camera forward before a cabin blocks the player.
+ if(!eyeView&&p.x< -8&&p.z<14){
+  const target=p.clone();target.y+=1.35
+  for(let i=1;i<=32;i++){
+   const q=target.clone().lerp(cam.position,i/32),house=cabins.plotAt(q.x,q.z)
+   if(!house)continue
+   const {w,d,porch}=cabins.styles[house.style]
+   if(Math.abs(house.z-q.z)<w/2+.33&&q.x>house.x-d/2-.3&&q.x<house.x+d/2+porch+.3){
+    cam.position.lerpVectors(target,cam.position,Math.max(0,i-2)/32)
+    if(cam.position.distanceTo(target)<1.1){
+     eyeView=true;cam.position.copy(p);cam.position.y+=1.58
+     cam.lookAt(p.x-sin(yaw),cam.position.y-Math.tan(pitch-.12),p.z-cos(yaw))
+    }else cam.lookAt(target)
+    break
+   }
+  }
+ }
  // Lower the chase camera beneath the elevated screen as it crosses the frame.
  if(Math.abs(cam.position.x)<4.7&&Math.abs(cam.position.z-19)<2){
   const blend=1-T.MathUtils.smoothstep(Math.abs(cam.position.z-19),.55,2)
@@ -1766,6 +1848,8 @@ if(!seated&&!flying&&!aboard){
   }
  }
 }
+const viewAngle=eyeView?68:cam.aspect<1?61:43
+if(cam.fov!==viewAngle){cam.fov=viewAngle;cam.updateProjectionMatrix()}
 if(!beast.hp){
  const rise=beast.mode==='dead'?1:T.MathUtils.smoothstep(beast.age,0,1.65)
  const p=boat.position
@@ -1907,6 +1991,17 @@ function updatePeerCatch(peer,mode,row){
  return c.hook.visible?c:null
 }
 function session(seat,players){
+ for(const plot of cabins.plots){
+  const owner=players.find(p=>p.seat===plot.id)
+  const style=plot.id===(seat||1)?preference:owner?.cabin||0
+  if(plot.style===style)continue
+  rebuild(plot,style)
+  const p=man.position
+  if(!aboard&&!flying&&cabins.plotAt(p.x,p.z)===plot){
+   if(cabins.blocked(p.x,p.z))p.set(plot.x+5.5,0,plot.z)
+   p.y=(cabins.floorAt(p.x,p.z)??groundY(p.x,p.z))+.01
+  }
+ }
  if(seat!==mySeat){
   mySeat=seat;lastFish=-1;weight=total=0
   for(const o of coatParts)o.material=coats[(seat||1)-1]
@@ -1994,7 +2089,7 @@ function movePeers(dt){
 const recordPose=setupOnline({tv,restoreSeat(mode){
  const seat=seats.find(s=>s.mode===mode)
  if(seat&&!seated&&!aboard&&!flying&&state==='idle')sit(seat)
-},pack:()=>catches.pack,beast:hunter.packet,snapshot,session,describe,colours,prepare(){pauseMouse();reset();showVolume(false)}})
+},pack:()=>catches.pack,beast:hunter.packet,cabin:()=>preference,snapshot,session,describe,colours,prepare(){pauseMouse();reset();showVolume(false)}})
 
 if(!testingReach&&new URLSearchParams(location.search).has('shop')){
  yaw=heading=man.rotation.y=1.08;pitch=.115
@@ -2012,7 +2107,7 @@ if(testingReach){
 }
 let last=performance.now()
 r.setAnimationLoop(now=>{
- const paused=$('lakeTV').open||document.hidden||upright.matches||$('lobby').open||$('screenHelp').open||$('panel').open||$('book').open
+ const paused=$('cabinPicker').open||$('lakeTV').open||document.hidden||upright.matches||$('lobby').open||$('screenHelp').open||$('panel').open||$('book').open
  lupar?.pause(muted||paused)
  if(muted||paused)boatSound?.pause()
  if(!paused&&beast.hp&&catches.pending&&state==='idle')$('log').click()
@@ -2154,7 +2249,7 @@ function startGPU(){
   activeChunks=around(x,z,sight+32)
  }
  const player=project(man.position.clone().add(new V(0,1,0)))
- gpu.begin(cam,f,sight,t,player,flying,mobile.matches?13:22,terrain,field,visibilityMap,activeChunks,buildChunk,frustum.planes,seller.pose)
+ gpu.begin(cam,f,sight,t,player,flying,mobile.matches?13:22,terrain,field,visibilityMap,new Set([...activeChunks,...cabins.plots.map(p=>p.chunk)]),buildChunk,frustum.planes,seller.pose)
 }
 let localTiles=[],localGrass=[]
 
@@ -2762,7 +2857,11 @@ render(){
    tv.project(q,w,h)
   }else tv.hide()
  }else tv.hide()
- if(!accelerated)for(const part of seller.parts)draw(part)
+ if(!accelerated){
+  for(const part of seller.parts)draw(part)
+  for(const plot of cabins.plots)if(Math.hypot(plot.x-cam.position.x,plot.z-cam.position.z)<sight+6)
+   for(const piece of plot.chunk.objects)draw(piece)
+ }
  const foot=man.position
  if(!seated&&!flying&&!aboard)for(let i=0;i<16;i++){
   const a=i*Math.PI/8,b=(i+1)*Math.PI/8
@@ -2779,11 +2878,11 @@ render(){
    if(caught?.hook.visible)drawCatch(caught.mesh,caught.body,t-caught.start)
   }
  }
- for(let o of [...birds.filter(b=>b.position.distanceTo(cam.position)<55),...(seated?[]:[man]),...(rowing||seated?[]:[float]),...(trophy.visible?[trophy]:[])])o.traverseVisible(draw)
+ for(let o of [...birds.filter(b=>b.position.distanceTo(cam.position)<55),...(seated||eyeView?[]:[man]),...(rowing||seated||eyeView?[]:[float]),...(trophy.visible?[trophy]:[])])o.traverseVisible(draw)
  if(trophy.visible)drawCatch(localMesh,catchBody,clock)
  if(accelerated){
   gpu.overlay()
-  if(!rowing&&!seated){
+  if(!rowing&&!seated&&!eyeView){
    const a=project(rod.localToWorld(new V(0,0,-2.65))),b=project(float.position.clone())
    if(a[2]>.05&&b[2]>.05){gpu.add(a,0xffceeaff,.68);gpu.add(b,0xffceeaff,.68)}
    for(const o of ripples)if(o.visible){
@@ -2800,7 +2899,7 @@ render(){
  }
  c.putImageData(frame,0,0)
  for(let o of scene.children)if(o.isPointLight&&o.visible){let [x,y,z]=project(o.position.clone());if(z>1&&z<45&&x>0&&x<w&&y>0&&y<h&&zbuf[(y|0)*w+(x|0)]<1/(z-.4))glow(x,y,f*.87/z,'#ffae43bb')}
- if(rowing||seated)return
+ if(rowing||seated||eyeView)return
  let [a,b]=[rod.localToWorld(new V(0,0,-2.65)),float.position.clone()].map(project)
  // Depth-test the fishing line too, including when the rod points into a pine.
  const steps=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])))
