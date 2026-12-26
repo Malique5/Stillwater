@@ -354,10 +354,15 @@ for(const p of cabins.plots){
   obj(box,0xc89059,x,groundY(x,z)+.71,z,.18,.07,.18)
  }
  p.marker=new V(p.x+4.92,groundY(p.x+4.92,p.z+1.76)-.045,p.z+1.76)
- obstacles.push([p.marker.x,p.marker.z,.1])
+ const {x,y,z}=p.marker
+ obj(box,0x593524,x,y+.56,z,.14,1.24,.14)
+ obj(box,0x543524,x+.11,y+.96,z,.12,.62,1.24)
+ // Fixed front (+X) faces the path. The reverse is bare timber.
+ p.signFace=[0,1,2,3].map(i=>new V(x+.174,y+.96+(.5-(i>>1))*.58,z+(.5-i%2)*1.16))
+ obstacles.push([x,z,.1])
 }
 const plotSigns=new Image()
-plotSigns.src='./plot-signs.svg'
+plotSigns.src='./plot-signs.svg?v=2'
 const shopSign=buildShop({obj,box,cyl,beam,scene,world})
 const signCanvas=document.createElement('canvas')
 signCanvas.width=512;signCanvas.height=56
@@ -2490,32 +2495,23 @@ function drawFlag(){
 }
 let basketPixels
 let signPixels
-// One transparent, mipmapped image atlas includes the post and lettering.
-// Face the viewer around the vertical axis so the numbers never mirror.
 let plotPixels
 function drawPlotSigns(){
  if(!plotSigns.naturalWidth)return
- for(const {marker,id} of cabins.plots){
-  const dx=cam.position.x-marker.x,dz=cam.position.z-marker.z
-  const distance=Math.hypot(dx,dz)
-  if(distance>Math.min(sight,42)||distance<.15)continue
-  const q=[]
-  for(let i=0;i<4;i++){
-   const u=i%2,v=i>>1,offset=(u-.5)*1.32/distance
-   const point=new V(marker.x+dz*offset,marker.y+(1-v)*1.32,marker.z-dx*offset)
-   q.push([...project(point),u,(id-1+v)/4,1])
-  }
+ for(const {signFace,id} of cabins.plots){
+  if(cam.position.x<=signFace[0].x||cam.position.distanceToSquared(signFace[0])>Math.min(sight,42)**2)continue
+  const q=signFace.map((p,i)=>[...project(p.clone()),i%2,(id-1+(i>>1))/4,1])
   if(q.some(pt=>pt[2]<.05))continue
   if(accelerated){gpu.flag(plotSigns,q,1,1);continue}
   if(!plotPixels){
    const atlas=document.createElement('canvas')
-   atlas.width=512;atlas.height=2048
+   atlas.width=512;atlas.height=1024
    const ctx=atlas.getContext('2d')
    ctx.drawImage(plotSigns,0,0)
-   plotPixels=ctx.getImageData(0,0,512,2048).data
+   plotPixels=ctx.getImageData(0,0,512,1024).data
   }
-  flagFace(q[0],q[1],q[2],plotPixels,2047)
-  flagFace(q[2],q[1],q[3],plotPixels,2047)
+  flagFace(q[0],q[1],q[2],plotPixels,1023)
+  flagFace(q[2],q[1],q[3],plotPixels,1023)
  }
 }
 function drawShopSign(){
