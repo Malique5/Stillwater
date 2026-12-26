@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict'
+import {plots,styles,blocked,floorAt} from '../docs/cabins.js'
+assert.equal(plots.length,4)
+for(const p of plots)for(const [i,style] of styles.entries()){
+ p.style=i
+ const z=p.z-(i===2?0:.6)
+ let last=p.base
+ for(let x=p.x+6;x>=p.x-1;x-=.03){
+  assert.ok(!blocked(x,z))
+  const floor=floorAt(x,z)??p.base
+  assert.ok(Math.abs(floor-last)<.22)
+  last=floor
+ }
+ assert.equal(last,p.base+style.height)
+ assert.ok(blocked(p.x-style.d/2,p.z))
+ assert.ok(blocked(p.x,p.z+style.w/2))
+ for(let x=p.x-9.5;x<=p.x-3.5;x+=.25)for(let u=-3;u<=3;u+=.25){
+  assert.ok(!blocked(x,p.z+u))
+  assert.equal(floorAt(x,p.z+u),null)
+ }
+}
