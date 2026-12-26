@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="2048" viewBox="0 0 512 2048">
+ <defs>
+  <linearGradient id="plank" x2="0" y2="1"><stop stop-color="#865032"/><stop offset="1" stop-color="#49291c"/></linearGradient>
+  <g id="sign">
+   <path fill="#362015" d="M222 200h68v312h-68z"/>
+   <path fill="#754329" d="M227 210h45v302h-45z"/>
+   <path fill="#532d1f" d="M238 278l7 224-14-58zm21 52 5 106-10-42z"/>
+   <path fill="#321e18" d="M14 48 33 27h446l19 21v204l-17 17H33l-19-17z"/>
+   <path fill="url(#plank)" stroke="#be8250" stroke-width="7" d="M20 48 37 30h438l17 18v188l-17 17H37l-17-17z"/>
+   <path stroke="#ffcf82" stroke-width="4" fill="none" d="M36 56 46 46h420l10 10v172l-10 9H46l-10-9z"/>
+   <path fill="#ffcf82" d="m52 141 14-13 14 13-14 13zm380 0 14-13 14 13-14 13z"/>
+   <text x="256" y="109" font-family="sans-serif" font-weight="bold" text-anchor="middle" font-size="61" letter-spacing="11" fill="#ffdc97">PLOT</text>
+  </g>
+ </defs>
+ <g fill="#fff4ce" text-anchor="middle" font-family="serif" font-size="130" font-weight="bold">
+  <use xlink:href="#sign"/><text x="256" y="218">01</text>
+  <use xlink:href="#sign" y="512"/><text x="256" y="730">02</text>
+  <use xlink:href="#sign" y="1024"/><text x="256" y="1242">03</text>
+  <use xlink:href="#sign" y="1536"/><text x="256" y="1754">04</text>
+ </g>
+</svg>

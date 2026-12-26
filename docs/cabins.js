@@ -38,10 +38,13 @@ export function blocked(x,z){
  const p=plotAt(x,z)
  if(!p)return false
  const {w,d,porch}=styles[p.style],u=p.z-z,v=x-p.x,a=w/2,b=d/2,door=p.style===2?0:.6
+ if(p.style===2&&u>2&&u<4.25&&v> -1.28&&v<2.6){
+  if(u>3.21&&v>-.51&&v<1.77)return true
+  if(Math.abs(u-3.89)<.32&&(Math.abs(v+.8)<.32||Math.abs(v-2.3)<.32))return true
+ }
  if(p.style===1&&v>b&&v<b+porch+.25&&Math.abs(u)>a-.32&&Math.abs(u)<a+.22)return true
  if(v>b+.3){
   if(p.style===1&&Math.abs(u)<a+.2&&Math.abs(u-door)>.75&&v>b+porch-.32&&v<b+porch+.24)return true
-  if(p.style===2&&u>3.2&&u<4.2&&v<2)return true
   return Math.abs(Math.abs(u)-(a-.09))<.27&&Math.abs(v-b-porch+.1)<.3&&porch>0
  }
  if(p.style===2&&u< -a&&u> -2.99&&v>=-b-.32)return true
@@ -49,6 +52,37 @@ export function blocked(x,z){
  if(Math.abs(u)>a-.32||v< -b+.32||(v>b-.31&&Math.abs(u-door)>.33))return true
  return (u< -a+1.44&&v< -b+2.4)||(u>a-1.76&&v< -b+1.5)||
    (u< -a+1.48&&v>b-1.05)||(u>a-.86&&v>b-1.91)
+}
+// Sweep the complete camera boom against the walls, eaves and side canopy.
+// A continuous entry fraction avoids the old 32-step jump near a wall.
+export function boomLimit(p,end){
+ let hit=1
+ const dx=end.x-p.x,dz=end.z-p.z
+ function sweep(x0,x1,z0,z1){
+  let lo=0,hi=hit
+  for(const [origin,delta,min,max] of [[p.x,dx,x0,x1],[p.z,dz,z0,z1]]){
+   if(Math.abs(delta)<1e-7){if(origin<min||origin>max)return;continue}
+   const a=(min-origin)/delta,b=(max-origin)/delta
+   lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+   if(hi<lo)return
+  }
+  hit=lo
+ }
+ for(const plot of plots){
+  const {x,z,style}=plot,{w,d,porch}=styles[style]
+  const side=w/2+.5
+  sweep(x-d/2-.5,x+d/2+porch+.5,z-side,z+(style===2?3.05:side))
+  if(style===2)sweep(x-1.35,x+2.88,z-4.35,z-1.8)
+ }
+ return hit
+}
+export function stowed(p){
+ const plot=plotAt(p.x,p.z)
+ if(!plot)return false
+ const {w,d,porch}=styles[plot.style]
+ const v=p.x-plot.x,u=plot.z-p.z
+ return (Math.abs(u)<w/2+1.15&&v> -d/2-1.15&&v<d/2+porch+1.15)||
+   (plot.style===2&&u>1&&u<4.6&&v> -1.6&&v<3.3)
 }
 export function build(p,style,obj,box,cyl){
  const {w,d,height,steps,porch,roof,wood}=styles[style],a=w/2,b=d/2,H=2.55
@@ -65,8 +99,8 @@ export function build(p,style,obj,box,cyl){
  const door=style===2?0:.6,edge=b+porch
  for(let i=0;i<Math.round((d+porch)*4);i++)block([0x9e603e,0xa96940,0xa1623c][i%3],0,-.074,-b+.125+i*.25,w,.148,.25)
  for(const s of [-1,1]){
-  for(const v of [-b+.1,edge-.1,b-.1])post(s*(a-.1),-height/2-.05,v,height+.1,.21)
-  block(dark,s*(a-.09),-.12,porch/2,.18,.24,d+porch)
+  for(const v of new Set([-b+.1,edge-.1,b-.1]))post(s*(a-.1),-height/2-.05,v,height+.1,.21)
+  block(dark,s*(a-.09),-.21,porch/2,.16,.16,d+porch-.03)
   if(porch)post(s*(a-.09),1.23,edge-.1,2.46)
   if(style===1){
    const u=s<0?-1.6:2.1,L=s<0?2.6:1.6
@@ -78,7 +112,7 @@ export function build(p,style,obj,box,cyl){
  function stairs(u){
   for(let j=0;j<steps;j++){
    const h=height*(steps-j)/(steps+1)
-   block(trim,u,h-height-.065,edge+.155+j*.31,1.68,.13,.31)
+   block(trim,u,h-height-.09,edge+.15+j*.31,1.64,.08,.30)
    block(wood,u,h-height-.025,edge+.155+j*.31,1.72,.05,.31)
   }
  }
@@ -112,7 +146,7 @@ export function build(p,style,obj,box,cyl){
    if(side>0&&style!==2)block(teal,win+s*(half+.25),1.38,v+.1,.37,1.02,.055)
   }
   block(trim,win,1.38,v,.05,1.1,.11)
-  block(trim,win,1.38,v,2*half,.05,.11)
+  block(trim,win,1.38,v,2*half,.05,.09)
   block(dark,0,H,v,w+.22,.18,.21)
  }
  for(const s of [-1,1])post(door+s*.6,1.1,b,2.2,.145)
@@ -126,12 +160,12 @@ export function build(p,style,obj,box,cyl){
    if(style===2)block(wood,0,y,s*b,len,peak/12,.13)
    else block(wood,s*a,y,0,.13,peak/12,len)
   }
-  const run=span+.32,L=Math.hypot(run,run*slope)
+  const run=span+.32,L=Math.hypot(run,run*slope),ribRise=.085*Math.hypot(1,slope)
   const panel=style===2?block(roof,s*run/2,H+peak-run*slope/2,0,L,.14,d+.72):block(roof,0,H+peak-run*slope/2,s*run/2,w+.75,.14,L)
   if(style===2)panel.rotation.z=-s*Math.atan(slope)
   else panel.rotation.x=s*Math.atan(slope)
   for(let i=-4;i<=4;i++){
-   const rib=style===2?block(0x263f35,s*run/2,H+peak-run*slope/2+.086,i*.68,L,.06,.046):block(style?0x222d40:0x8f3624,i*w/8,H+peak-run*slope/2+.082,s*run/2,.05,.055,L)
+   const rib=style===2?block(0x263f35,s*run/2,H+peak-run*slope/2+ribRise,i*.68,L-.08,.06,.046):block(style?0x222d40:0x8f3624,i*w/8,H+peak-run*slope/2+ribRise,s*run/2,.05,.055,L-.08)
    rib.rotation.copy(panel.rotation)
   }
  }
@@ -160,11 +194,11 @@ export function build(p,style,obj,box,cyl){
  block(0xffe6af,desk,.87,-b+.62,.37,.042,.24).rotation.y=.18
  obj(cyl,0xe2dfcb,desk+.42,.94,-b+.53,.08,.18,.08,root)
  block(wood,desk,.47,-b+1.13,.45,.1,.44);post(desk,.22,-b+1.13,.45,.26)
- block(0xd7a461,0,.015,.29,1.61,.025,1.36)
- for(const s of [-1,1])for(const q of [.65,.71])block(0xa54433,s*q,.031,.29,.035,.01,1.36)
+ block(0xd7a461,0,.017,.29,1.61,.034,1.36)
+ for(const s of [-1,1])for(const q of [.65,.71])block(0xa54433,s*q,.041,.29,.035,.014,1.34)
  block(dark,bed,.29,b-.56,1.12,.58,.65)
  block(trim,bed,.55,b-.56,1.17,.15,.69)
- for(const s of [-1,1])block(brass,bed+s*.4,.33,b-.56,.052,.63,.71)
+ for(const s of [-1,1])block(brass,bed+s*.4,.334,b-.56,.052,.64,.74)
  block(brass,bed,.46,b-.92,.13,.15,.05)
  for(const h of [.12,.65])block(trim,a-.31,h,b-.99,.37,.13,1.36)
  for(let j=0;j<3;j++){

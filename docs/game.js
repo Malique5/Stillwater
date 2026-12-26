@@ -1,4 +1,4 @@
-import * as cabins from './cabins.js'
+import * as cabins from './cabins.js?v=2'
 import {protectGameTouches} from './touch-guard.js'
 import {buildSeats,seats,nearbySeat,watch,faceTV} from './stumps.js?v=facing1'
 import {buildTV,television} from './tv.js?v=resume1'
@@ -353,10 +353,11 @@ for(const p of cabins.plots){
   obj(box,0x68452f,x,groundY(x,z)+.32,z,.13,.74,.13)
   obj(box,0xc89059,x,groundY(x,z)+.71,z,.18,.07,.18)
  }
- for(let i=0;i<p.id;i++)obj(box,0xf1c47c,p.x+5,2.26,p.z+1.55+i*.14,.08,.24,.062)
- obj(box,0x543524,p.x+4.92,2.26,p.z+1.76,.1,.46,.84)
- obj(box,0x593524,p.x+4.92,1.86,p.z+1.76,.11,.72,.11)
+ p.marker=new V(p.x+4.92,groundY(p.x+4.92,p.z+1.76)-.045,p.z+1.76)
+ obstacles.push([p.marker.x,p.marker.z,.1])
 }
+const plotSigns=new Image()
+plotSigns.src='./plot-signs.svg'
 const shopSign=buildShop({obj,box,cyl,beam,scene,world})
 const signCanvas=document.createElement('canvas')
 signCanvas.width=512;signCanvas.height=56
@@ -1774,6 +1775,7 @@ change('landed',species[fish][0]+' · '+rarity(fish)+' · '+sizes[size]+' · '+k
 landed=size;localMesh=mountFish(fish);sparks.start(tier(fish),t)
 tone(523);setTimeout(()=>tone(784,.8),180)}}
 let active=state!=='idle'&&state!=='charge'&&state!=='landed',casting=state=='wait'?Math.min(1,clock/flight):1
+if(!seated)rod.visible=!rowing&&(state!=='idle'||aboard||flying||!cabins.stowed(p))
 rod.scale.z=(!aboard&&!flying&&state==='idle')?rodLength(p):1
 rod.rotation.x=.48+.03*Math.sin(t*2)+(fight?(.04+.29*lift)-.19*fight.pull-surge*(.22+.055*sin(clock*17)):0)+(state=='charge'?charge*.93:state=='wait'?charge*.93*Math.max(0,1-casting*5):0)
 trophy.visible=state==='landed'
@@ -1804,36 +1806,26 @@ else if(casting<1){float.position.lerp(tip,1-casting);float.position.y+=4*castin
 line.geometry.setFromPoints([tip,float.position]);line.geometry.attributes.position.needsUpdate=true;line.frustumCulled=false
 ripples.forEach((o,i)=>{o.visible=active&&casting==1;let k=(t*(state=='bite'?1.4:.47)+i/3)%1;o.position.copy(float.position);o.position.y=surfaceY+.02;o.scale.setScalar(.12+k*1.25);o.material.opacity=.8*(1-k)})
 birds.forEach((b,i)=>{b.position.set(-16+i*1.25+Math.sin(t*.09)*5,4.8+Math.sin(i*4)*.72,-23-i);b.scale.y=1.2*Math.sin(t*4+i)})
+const wasClose=eyeView
 eyeView=false
 if(seated)watch(cam,seated)
 else camera(dt,active)
 if(!seated&&!flying&&!aboard){
  shopCamera(cam,p)
- const plot=cabins.plotAt(p.x,p.z)
- eyeView=false
- if(plot){
-  const {w,d,porch}=cabins.styles[plot.style]
-  const u=plot.z-p.z,v=p.x-plot.x
-  if(Math.abs(u)<w/2+.04&&v>=-d/2&&v<d/2+porch+.12){
-   eyeView=true
-   cam.position.copy(p);cam.position.y+=1.58
-   cam.lookAt(p.x-sin(yaw),cam.position.y-Math.tan(pitch-.12),p.z-cos(yaw))
-  }
- }
- // Pull the camera forward before a cabin blocks the player.
- if(!eyeView&&p.x< -8&&p.z<14){
+ if(p.x< -8&&p.z<15){
   const target=p.clone();target.y+=1.35
-  for(let i=1;i<=32;i++){
-   const q=target.clone().lerp(cam.position,i/32),house=cabins.plotAt(q.x,q.z)
-   if(!house)continue
-   const {w,d,porch}=cabins.styles[house.style]
-   if(Math.abs(house.z-q.z)<w/2+.33&&q.x>house.x-d/2-.3&&q.x<house.x+d/2+porch+.3){
-    cam.position.lerpVectors(target,cam.position,Math.max(0,i-2)/32)
-    if(cam.position.distanceTo(target)<1.1){
-     eyeView=true;cam.position.copy(p);cam.position.y+=1.58
-     cam.lookAt(p.x-sin(yaw),cam.position.y-Math.tan(pitch-.12),p.z-cos(yaw))
-    }else cam.lookAt(target)
-    break
+  const hit=cabins.boomLimit(target,cam.position)
+  if(hit<1){
+   const length=target.distanceTo(cam.position)
+   const available=Math.max(0,length*hit-.13)
+   // Stay in eye view through small reversals at the porch or corner.
+   if(available<(wasClose?1.95:1.55)){
+    eyeView=true
+    cam.position.copy(p);cam.position.y+=1.58
+    cam.lookAt(p.x-sin(yaw),cam.position.y-Math.tan(pitch-.12),p.z-cos(yaw))
+   }else{
+    cam.position.lerpVectors(target,cam.position,available/length)
+    cam.lookAt(target)
    }
   }
  }
@@ -2058,7 +2050,7 @@ function movePeers(dt){
   const caught=updatePeerCatch(peer,s[4],row)
   if(!group.visible)continue
   const age=caught?t-caught.start:0
-  pole.visible=!row&&!resting
+  pole.visible=!row&&!resting&&(s[10]||s[4]>1||!cabins.stowed(pos))
   pole.scale.z=(!s[10]&&s[4]<=1)?rodLength(pos):1
   pole.rotation.x+=((caught?.72+.026*sin(age*3):s[6])-pole.rotation.x)*k
   pole.rotation.y+=((caught?-.65:-.29)-pole.rotation.y)*k
@@ -2074,7 +2066,7 @@ function movePeers(dt){
    if(row)body.rotation.y=skiff.rotation.y
   }
   poseArms(body,limbs,oars,row,resting)
-  bob.visible=cord.visible=!row&&!resting
+  bob.visible=cord.visible=pole.visible
   if(cord.visible){
    const tip=pole.localToWorld(new V(0,0,-2.65))
    if(caught)hangCatch(tip,age,body.rotation.y,caught.hook,caught.body,bob,caught.size,caught.origin)
@@ -2498,6 +2490,34 @@ function drawFlag(){
 }
 let basketPixels
 let signPixels
+// One transparent, mipmapped image atlas includes the post and lettering.
+// Face the viewer around the vertical axis so the numbers never mirror.
+let plotPixels
+function drawPlotSigns(){
+ if(!plotSigns.naturalWidth)return
+ for(const {marker,id} of cabins.plots){
+  const dx=cam.position.x-marker.x,dz=cam.position.z-marker.z
+  const distance=Math.hypot(dx,dz)
+  if(distance>Math.min(sight,42)||distance<.15)continue
+  const q=[]
+  for(let i=0;i<4;i++){
+   const u=i%2,v=i>>1,offset=(u-.5)*1.32/distance
+   const point=new V(marker.x+dz*offset,marker.y+(1-v)*1.32,marker.z-dx*offset)
+   q.push([...project(point),u,(id-1+v)/4,1])
+  }
+  if(q.some(pt=>pt[2]<.05))continue
+  if(accelerated){gpu.flag(plotSigns,q,1,1);continue}
+  if(!plotPixels){
+   const atlas=document.createElement('canvas')
+   atlas.width=512;atlas.height=2048
+   const ctx=atlas.getContext('2d')
+   ctx.drawImage(plotSigns,0,0)
+   plotPixels=ctx.getImageData(0,0,512,2048).data
+  }
+  flagFace(q[0],q[1],q[2],plotPixels,2047)
+  flagFace(q[2],q[1],q[3],plotPixels,2047)
+ }
+}
 function drawShopSign(){
  if(cam.position.distanceToSquared(shopSign[0])>38*38)return
  const q=shopSign.map((p,i)=>[...project(p.clone()),i%2,i>>1,1])
@@ -2846,6 +2866,7 @@ render(){
  drawFlag()
  drawBasket()
  drawShopSign()
+ drawPlotSigns()
  if(cam.position.z<18.7&&cam.position.distanceToSquared(screenTV.points[0])<50**2){
   const q=screenTV.points.map((p,i)=>[...project(p.clone()),i%2,i>>1,1])
   if(q.every(p=>p[2]>.1)){
@@ -2878,11 +2899,11 @@ render(){
    if(caught?.hook.visible)drawCatch(caught.mesh,caught.body,t-caught.start)
   }
  }
- for(let o of [...birds.filter(b=>b.position.distanceTo(cam.position)<55),...(seated||eyeView?[]:[man]),...(rowing||seated||eyeView?[]:[float]),...(trophy.visible?[trophy]:[])])o.traverseVisible(draw)
+ for(let o of [...birds.filter(b=>b.position.distanceTo(cam.position)<55),...(seated||eyeView?[]:[man]),...(!rod.visible||seated||eyeView?[]:[float]),...(trophy.visible?[trophy]:[])])o.traverseVisible(draw)
  if(trophy.visible)drawCatch(localMesh,catchBody,clock)
  if(accelerated){
   gpu.overlay()
-  if(!rowing&&!seated&&!eyeView){
+  if(rod.visible&&!seated&&!eyeView){
    const a=project(rod.localToWorld(new V(0,0,-2.65))),b=project(float.position.clone())
    if(a[2]>.05&&b[2]>.05){gpu.add(a,0xffceeaff,.68);gpu.add(b,0xffceeaff,.68)}
    for(const o of ripples)if(o.visible){
@@ -2899,7 +2920,7 @@ render(){
  }
  c.putImageData(frame,0,0)
  for(let o of scene.children)if(o.isPointLight&&o.visible){let [x,y,z]=project(o.position.clone());if(z>1&&z<45&&x>0&&x<w&&y>0&&y<h&&zbuf[(y|0)*w+(x|0)]<1/(z-.4))glow(x,y,f*.87/z,'#ffae43bb')}
- if(rowing||seated||eyeView)return
+ if(!rod.visible||seated||eyeView)return
  let [a,b]=[rod.localToWorld(new V(0,0,-2.65)),float.position.clone()].map(project)
  // Depth-test the fishing line too, including when the rod points into a pine.
  const steps=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])))
