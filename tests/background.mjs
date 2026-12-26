@@ -16,7 +16,7 @@ global.fetch=async(url,opts)=>{
 const changes=[],accepted=[]
 setupOnline({lakeAPI:'https://example.test/api/lake',tv:{packet:()=>['M7lc1UVf-VE',22,true],background:h=>changes.push(h),receive(){},leave(){}},
  snapshot:()=>Array(14).fill(0),pack:()=>0,beast:()=>null,session:s=>accepted.push(s)})
-await nodes.host.onclick()
+await nodes.enter.onsubmit({preventDefault(){}})
 document.hidden=true
 listeners.visibilitychange()
 listeners.pagehide()
