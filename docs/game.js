@@ -11,7 +11,7 @@ import {atPier} from './channel-route.js'
 import {stall,nearMat,addPeddler} from './peddler.js?v=4'
 import {walkCycle} from './gait.js?v=seats'
 import {Motion} from './motion.js?v=3'
-import {setupOnline} from './online.js?v=resume1'
+import {setupOnline} from './online.js?v=tvchat1'
 import {swell,windAt} from './water.js'
 import {hook,struggle,distance as lineDistance,tug} from './fight.js'
 import {fish as species,model,lipHeight} from './fish.js'
@@ -1190,7 +1190,7 @@ function stand(){
  rod.visible=true
 }
 function sit(seat){
- reset()
+ resumeLook=false;freeMouse();reset()
  seated={...seat,origin:man.position.clone(),angle:yaw,tilt:pitch}
  document.body.classList.add('watching')
  onFoot=false;footsteps?.stop()
@@ -1493,7 +1493,7 @@ addEventListener('mousemove',e=>{
  pitch=clamp(pitch+e.movementY*.003,minPitch,.88)
 })
 onpointerdown=e=>{
- if(menuOpen())return
+ if(seated||menuOpen())return
  if(mouseLook&&e.pointerType==='mouse'){
   if(e.button!==0||flying)return
   if(fight)strike()

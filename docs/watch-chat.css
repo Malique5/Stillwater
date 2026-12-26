@@ -1,0 +1,20 @@
+#watchChat{position:fixed;z-index:6;left:max(14px,env(safe-area-inset-left),2vw);bottom:calc(max(14px,env(safe-area-inset-bottom),2vh) + var(--kb,0px));width:min(330px,27vw);font:15px/1.35 system-ui,sans-serif;color:#fff;pointer-events:none}
+body:not(.watching) #watchChat,#watchChat[hidden],#watchChat.collapsed :is(form,[role=log],[role=status]),#watchChat:not(.collapsed) .slash{display:none}
+#watchChat [role=log]{max-height:min(33vh,calc(var(--vh,100vh) - 68px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff5 transparent;touch-action:pan-y;pointer-events:auto}
+#watchChat [role=log]>div{width:fit-content;max-width:92%;border:1px solid #fff2;border-radius:16px 16px 16px 4px;padding:7px 12px;margin:6px 0;overflow-wrap:anywhere;background:rgba(9,25,31,.75);box-shadow:0 1px 6px #0002;text-shadow:0 1px 2px #0009}
+#watchChat [role=log] .mine{margin-left:auto;background:rgba(5,85,139,.79);border-radius:16px 16px 4px}
+#watchChat b{display:block;color:#fae3ab;font:600 12px/1.4 system-ui}
+#watchChat .mine b{color:#caefff}
+#watchChat .chatRow,#watchChat form{display:flex;align-items:center;gap:6px}
+#watchChat form,#watchChat .chatEye{background:#081f27b8;border:1px solid #fff5;border-radius:24px;pointer-events:auto}
+#watchChat form{flex:1;min-width:0;padding-left:12px}
+#watchChat form:focus-within{border-color:#efce8d;background:#081f27ec}
+#watchChat input{background:none;border:0;padding:0;outline:none;font:16px system-ui;color:white;min-width:0;width:100%;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#watchChat input::placeholder{color:#ffffffc9}
+#watchChat button{width:40px;height:40px;min-width:40px;padding:9px;display:grid;place-items:center;position:relative;touch-action:manipulation}
+#watchChat form button{color:#9ee2fc;background:none;border:none}
+#watchChat svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#watchChat .unread:after{content:'';position:absolute;right:0;top:0;width:9px;height:9px;background:#9de2fb;border-radius:50%}
+#watchChat [role=status]:not(:empty){display:block;background:#071821dd;border-radius:8px;padding:3px 8px;font-size:13px}
+@media(max-width:1100px){#watchChat{bottom:calc(54px + var(--kb,0px));width:clamp(205px,30vw,285px);font-size:13px}#watchChat [role=log]>div{padding:5px 10px}}
+@media(max-width:1100px){#watchChat.keyboard{bottom:calc(6px + var(--kb,0px))}}

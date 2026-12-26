@@ -1,8 +1,10 @@
+import {watchChat} from './watch-chat.js'
 import {lakeAPI as defaultAPI} from './config.js'
 import {recorder} from './motion.js?v=3'
 export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,session,restoreSeat,describe,colours}){
  const $=id=>document.getElementById(id),dialog=$('lobby')
  const history=recorder(snapshot)
+ const chat=document.body?watchChat(text=>request({...auth,action:'chat',text})):null
  let auth=null,timer,roster=[],busy=false
  const storageKey='stillwater.lobby.v1'
  let generation=0,away=document.hidden,seq=0,restoring=false
@@ -54,13 +56,14 @@ export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,s
   roster=data.players
   tv.receive(auth.seat,roster.find(p=>p.seat===1),data.now,data.latency)
   session(auth.seat,roster)
+  chat?.receive(auth.seat,data)
   if(dialog.open)paint()
   else if($('population').textContent!==roster.length+'/4')$('population').textContent=roster.length+'/4'
  }
  function leave(){
   generation++;restoring=false;clearTimeout(timer)
   if(auth)fetch(lakeAPI,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({...auth,action:'leave'})}).catch(()=>{})
-  tv.leave();history.clear();auth=null;save();session(0,[]);note('');paint()
+  chat?.clear();tv.leave();history.clear();auth=null;save();session(0,[]);note('');paint()
   $('lakeTitle').textContent='Fish together'
  }
  $('leave').onclick=leave
@@ -84,7 +87,7 @@ export function setupOnline({lakeAPI=defaultAPI,tv,pack,beast,snapshot,prepare,s
   try{
    seq=Math.max(seq+1,Date.now()*1000)
    const data=await request(restoring?{...key,action:'resume'}:{
-    ...key,action:'sync',seq,away,tv:key.seat===1?tv.packet():null,
+    ...key,action:'sync',seq,away,after:chat?.after,tv:key.seat===1?tv.packet():null,
     state:snapshot(),beast:beast(),trail:away?[]:history.read()
    },away)
    if(key!==auth||epoch!==generation)return
