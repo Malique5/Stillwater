@@ -10,7 +10,7 @@ function setupKeys(){
  pad.setAttribute('aria-label','Game keyboard')
  const styles=document.createElement('link')
  styles.rel='stylesheet'
- styles.href=new URL('./lake-keys.css',import.meta.url)
+ styles.href=new URL('./lake-keys.css?v=2',import.meta.url)
  document.head.append(styles)
  let field=null,symbols=false,shift=false,phone=null
  function prepare(input){

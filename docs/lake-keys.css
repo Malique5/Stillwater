@@ -1,18 +1,53 @@
-#lakeKeys{position:fixed;z-index:10;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(58vw,520px);padding:6px;border-radius:12px;background:#071c20da;border:1px solid #cdb99177;box-shadow:0 3px 20px #0004;display:grid;gap:4px;touch-action:manipulation;-webkit-touch-callout:none}
-#lakeKeys>div{display:flex;gap:3px}
-#lakeKeys button,#lobby #lakeKeys button{flex:1;min-width:0;padding:0;min-height:0;height:clamp(32px,10.2dvh,44px);font:500 16px system-ui;color:#fff7e3;background:#284648eb;border:1px solid #aed6cf33;border-radius:6px;touch-action:manipulation}
-#lakeKeys button:nth-last-child(n+11),#lakeKeys div:last-child button,#lobby #lakeKeys div:last-child button{font-size:13px}
+:root{
+ --key-height:clamp(32px,10dvh,48px);
+ --key-base:max(5px,env(safe-area-inset-bottom));
+ --pad-height:calc(4 * var(--key-height) + 18px + var(--key-base));
+}
+#lakeKeys{
+ position:fixed;z-index:10;inset:auto 0 0;width:100%;height:var(--pad-height);
+ padding:6px max(6px,env(safe-area-inset-right)) var(--key-base) max(6px,env(safe-area-inset-left));
+ background:linear-gradient(#02161919,#02161945);display:grid;gap:4px;
+ touch-action:manipulation;-webkit-touch-callout:none;
+}
+#lakeKeys>div{display:flex;gap:4px}
+#lakeKeys>div:nth-child(2){margin-inline:5%}
+#lakeKeys button,#lobby #lakeKeys button{
+ flex:1;min-width:0;padding:0;min-height:0;height:var(--key-height);
+ font:750 clamp(18px,5dvh,23px)/1 system-ui;color:white;
+ text-shadow:0 1px 2px #000,0 0 4px #000,0 0 1px #000;
+ background:#08242b45;border:1px solid #efffff55;border-radius:7px;
+ box-shadow:0 1px 2px #0003;touch-action:manipulation;
+}
+#lakeKeys div:last-child button,#lobby #lakeKeys div:last-child button{font-size:clamp(13px,3.9dvh,17px)}
 #lakeKeys div:last-child button:nth-child(5),#lobby #lakeKeys div:last-child button:nth-child(5){flex:1.6}
 #lakeKeys button.space,#lobby #lakeKeys button.space{flex:3}
-#lakeKeys button.primary,#lobby #lakeKeys button.primary{flex:1.55;background:#dfc58e;color:#091e1e}
-#lakeKeys button:active,#lakeKeys button[aria-pressed=true],#lobby #lakeKeys button:is(:active,[aria-pressed=true]){background:#85daca;color:#092323}
-#lobby.typing{width:min(96vw,970px);padding:12px;padding-right:calc(min(56vw,515px) + 20px);min-height:calc(4 * clamp(32px,10.2dvh,44px) + 52px)}
-#lobby.typing #lakeKeys{position:absolute;width:min(56vw,515px);top:12px;right:10px;bottom:auto}
+#lakeKeys button.primary,#lobby #lakeKeys button.primary{flex:1.55;background:#9c661c78;border-color:#ffdfa5bd;color:#fff6cd}
+#lakeKeys button:active,#lakeKeys button[aria-pressed=true],#lobby #lakeKeys button:is(:active,[aria-pressed=true]){background:#278877aa;border-color:#acf9ed}
+body:has(> #lakeKeys) #watchChat{bottom:calc(var(--pad-height) + 4px);width:min(380px,62vw)}
+body:has(> #lakeKeys) #watchChat [role=log]{max-height:calc(100dvh - var(--pad-height) - 94px)}
+#lobby.typing{
+ width:min(88vw,720px);padding:10px 14px;bottom:var(--pad-height);
+ max-height:calc(100dvh - var(--pad-height) - 8px);margin:auto;overflow:auto;
+}
+#lobby.typing::backdrop{background:#07101138}
 #lobby.typing>small,#lobby.typing #entry p{display:none}
-#lobby.typing h2{font-size:19px;margin:6px 0 15px}
-#lobby.typing label{grid-template-columns:68px minmax(0,1fr);font-size:13px;gap:4px}
-#lobby.typing input{padding:8px 5px;width:100%}
+#lobby.typing h2{font-size:19px;margin:0 0 7px;line-height:28px}
+#lobby.typing #lakeClose{min-height:28px;padding:3px 8px}
+#lobby.typing #entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#lobby.typing #enter:not([hidden]){display:contents}
+#lobby.typing #browse{grid-column:2/-1}
+#lobby.typing #rooms{max-height:max(0px,calc(100dvh - var(--pad-height) - 135px))}
+#lobby.typing label{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0;font-size:13px}
+#lobby.typing input{padding:7px 8px;width:100%}
 #lobby.typing input:focus{outline:1px solid #efce8d}
-#lobby.typing .lakeRow{gap:4px}
-#lobby.typing .lakeRow button{padding:5px;font-size:13px}
-@media(max-width:680px){#lakeKeys>div{gap:2px}#lakeKeys div:last-child button,#lobby #lakeKeys div:last-child button{font-size:11px}}
+#lobby.typing .lakeRow{gap:6px;margin:0;align-self:end}
+#lobby.typing #enter .lakeRow{grid-column:1/-1}
+#lobby.typing .lakeRow button{padding:5px 10px;font-size:14px}
+#lobby.typing:has(#titleField[hidden]) #entry:has(#enter:not([hidden])){grid-template-columns:1fr 1fr}
+@media(max-height:355px){
+ #lobby.typing{padding:5px 10px}
+ #lobby.typing h2{margin:0;font-size:17px}
+ #lobby.typing #entry{gap:4px}
+ #lobby.typing .lakeRow button{min-height:30px}
+}
+body:has(#lakeKeys) :is(#walk,footer){visibility:hidden}
