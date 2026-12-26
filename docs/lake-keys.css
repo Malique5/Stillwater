@@ -1,0 +1,18 @@
+#lakeKeys{position:fixed;z-index:10;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(58vw,520px);padding:6px;border-radius:12px;background:#071c20da;border:1px solid #cdb99177;box-shadow:0 3px 20px #0004;display:grid;gap:4px;touch-action:manipulation;-webkit-touch-callout:none}
+#lakeKeys>div{display:flex;gap:3px}
+#lakeKeys button,#lobby #lakeKeys button{flex:1;min-width:0;padding:0;min-height:0;height:clamp(32px,10.2dvh,44px);font:500 16px system-ui;color:#fff7e3;background:#284648eb;border:1px solid #aed6cf33;border-radius:6px;touch-action:manipulation}
+#lakeKeys button:nth-last-child(n+11),#lakeKeys div:last-child button,#lobby #lakeKeys div:last-child button{font-size:13px}
+#lakeKeys div:last-child button:nth-child(5),#lobby #lakeKeys div:last-child button:nth-child(5){flex:1.6}
+#lakeKeys button.space,#lobby #lakeKeys button.space{flex:3}
+#lakeKeys button.primary,#lobby #lakeKeys button.primary{flex:1.55;background:#dfc58e;color:#091e1e}
+#lakeKeys button:active,#lakeKeys button[aria-pressed=true],#lobby #lakeKeys button:is(:active,[aria-pressed=true]){background:#85daca;color:#092323}
+#lobby.typing{width:min(96vw,970px);padding:12px;padding-right:calc(min(56vw,515px) + 20px);min-height:calc(4 * clamp(32px,10.2dvh,44px) + 52px)}
+#lobby.typing #lakeKeys{position:absolute;width:min(56vw,515px);top:12px;right:10px;bottom:auto}
+#lobby.typing>small,#lobby.typing #entry p{display:none}
+#lobby.typing h2{font-size:19px;margin:6px 0 15px}
+#lobby.typing label{grid-template-columns:68px minmax(0,1fr);font-size:13px;gap:4px}
+#lobby.typing input{padding:8px 5px;width:100%}
+#lobby.typing input:focus{outline:1px solid #efce8d}
+#lobby.typing .lakeRow{gap:4px}
+#lobby.typing .lakeRow button{padding:5px;font-size:13px}
+@media(max-width:680px){#lakeKeys>div{gap:2px}#lakeKeys div:last-child button,#lobby #lakeKeys div:last-child button{font-size:11px}}
