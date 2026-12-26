@@ -212,17 +212,24 @@ body.watching :is(#board,#action){margin:0;padding:7px 12px;font-size:15px;min-w
 <dialog id=lobby aria-labelledby=lakeTitle>
 <button id=lakeClose aria-label="Close multiplayer">✕</button>
 <small>Stillwater &nbsp; / &nbsp; Multiplayer</small>
-<h2 id=lakeTitle>Fish together</h2>
+<h2 id=lakeTitle>Lake lobbies</h2>
 <section id=entry>
 <label>Angler name<input id=alias maxlength=16 placeholder="Angler" autocomplete=off></label>
-<button class=gold id=host>Create room · up to 4</button>
-<form id=enter><input id=roomCode placeholder="Room code" aria-label="Room code" maxlength=8 autocomplete=off autocapitalize=characters required><button>Join room</button></form>
-<p>Share a code to meet on the lake. Everyone keeps their own fish, spots and bag.</p>
+<div id=browse>
+<div class=lakeRow><button id=refreshRooms>↻ Refresh</button><button class=gold id=host>＋ Create lobby</button></div>
+<div id=rooms></div>
+<p>All lobbies require a password. Empty lobbies close after 10 minutes.</p>
+</div>
+<form id=enter hidden>
+<label id=titleField>Lobby name<input id=roomTitle maxlength=28 placeholder="Lake name" required autocomplete=off></label>
+<label>Password<input id=roomPassword type=password minlength=4 maxlength=64 placeholder="4–64 characters" required autocomplete=off></label>
+<div class=lakeRow><button type=button id=backRooms>‹ Lobbies</button><button id=connect class=gold>Join lobby</button></div>
+</form>
 </section>
 <section id=crew hidden>
-<div id=invite><strong id=pin></strong><button id=copyRoom>Copy invite link</button></div>
+<small id=occupancy></small>
 <div id=roster></div>
-<div id=lakeActions><button id=leave>Leave room</button><button id=resumeLake class=gold>Back to lake</button></div>
+<div id=lakeActions><button id=leave>Leave lobby</button><button id=resumeLake class=gold>Back to lake</button></div>
 </section>
 <div role=status id=lakeNote></div>
 </dialog>
@@ -232,10 +239,21 @@ body.watching :is(#board,#action){margin:0;padding:7px 12px;font-size:15px;min-w
 #lobby button{float:none;min-height:40px;white-space:nowrap}
 #lobby #lakeClose{float:right;border:none;background:transparent}
 #lobby input{padding:10px 12px;background:#0b1919;color:inherit;border:1px solid #baa77970;min-width:0;font:16px Georgia;flex:1;user-select:text}
-#lobby label,#enter,#invite,#lakeActions,#roster div{display:flex;gap:12px;justify-content:space-between;align-items:center}
+#lobby label,.lakeRow,#lakeActions,#roster div{display:flex;gap:12px;justify-content:space-between;align-items:center}
 #lobby .gold{background:#e3c58e;color:#102222}
-#host{width:100%;margin:12px 0}
-#roomCode,#pin{font:17px monospace!important;letter-spacing:.14em;text-transform:uppercase;user-select:text}
+#lobby [hidden]{display:none!important}
+#lobby h2{overflow-wrap:anywhere}
+#lobby label{margin:9px 0}
+.lakeRow{margin:12px 0}
+.lakeRow .gold{flex:1}
+#rooms{max-height:min(34vh,265px);overflow:auto;touch-action:pan-y;scrollbar-width:thin;color:#c1cdc0}
+#rooms button{width:100%;padding:11px 8px;text-align:left;border:0;border-top:1px solid #ffe7bc38;background:#071a1b55;touch-action:pan-y}
+#rooms button:hover{background:#274442}
+#rooms strong{flex:1;color:#fff1d4;font:17px Georgia;overflow-wrap:anywhere}
+#rooms span{color:#a4e2d0;font:13px monospace}
+#rooms button:disabled{opacity:.55}
+#entry label{display:grid;grid-template-columns:96px 1fr}
+#occupancy{color:#e3c58e}
 #entry p,#roster span{color:#c1cdc0;font:14px/1.4 Georgia;margin-bottom:0}
 #roster{margin:12px 0}
 #roster div{padding:8px 0;border-top:1px solid #e6d8a022}
@@ -302,4 +320,4 @@ body.wrecked :is(header,footer,nav,aside,#hull,#danger,#flyHelp,.nameTag){visibi
 <p id=deathReason>Bujang Senang sank your skiff.</p>
 <button id=respawn autofocus>Return to the pier</button>
 </dialog>
-<script type=module src="game.js?v=tvchat1"></script>
+<script type=module src="game.js?v=lobbies1"></script>
